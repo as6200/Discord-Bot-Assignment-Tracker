@@ -14,7 +14,8 @@ Currently, users will interact with the bot using discord's slash commands. Each
 The bot.py also contains a scheduler which, every day at 8am, will look to see if there are any assignments due that day. If there are, then the bot will ping the user in a specified channel and let them know what those assignments are.
 
 One of the current limitations is that the bot only works on a per user basis, meaning that multiple users can't use the same instance of a bot in a shared server or it will conflate assignments between users. To add on to this, the ping is sent to a channel, instead of individual users. The bot must also be able to be run at 8am, otherwise the reminder will be skipped.
-![System diagram](docs/Discord%20Bot%20Assignment%20Tracker%20Architecture.drawio.png)
+
+![System diagram](docs/Discord%20Bot%20Assignment%20Tracker%20Architecture.png)
 
 ### Tech Stack
 
@@ -52,7 +53,7 @@ pip install discord.py python-dotenv tzdata
  
 In Discord, go to "User Settings" then "Advanced", and turn on "Developer Mode". Then right-click the channel where you want the daily reminders and choose "Copy Channel ID".
  
-### 5. Create the `.env` file
+### 5. Create the .env file
 
 In the project's root folder, create a new file named ".env" and put this in it:
 
