@@ -1,5 +1,5 @@
 import os
-from AssignemntTracker import AssignmentTracker
+from AssignmentTracker import AssignmentTracker
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -34,6 +34,20 @@ async def ping(interaction: discord.Interaction):
 async def add_assignment(interaction: discord.Interaction, assignment: str, due_date: str):
     tracker.add_assignment(assignment, due_date)
     await interaction.response.send_message(f"Assignment added: {assignment} (Due: {due_date})")
+
+@bot.tree.command(name="list", description="List all assignments")
+async def list_assignments(interaction: discord.Interaction):
+    assignments = tracker.get_assignments()
+    if not assignments:
+        await interaction.response.send_message("No assignments found.")
+    else:
+        assignment_list = "\n".join([f"- {assignment} (Due: {due_date})" for assignment, due_date in assignments.items()])
+        await interaction.response.send_message(f"Assignments:\n{assignment_list}")
+
+@bot.tree.command(name="remove", description="Remove an assignment")
+async def remove_assignment(interaction: discord.Interaction, assignment: str):
+    tracker.remove_assignment(assignment)
+    await interaction.response.send_message(f"Assignment removed: {assignment}")
 
 @bot.event
 async def on_message(message: discord.Message):
