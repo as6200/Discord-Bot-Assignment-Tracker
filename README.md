@@ -14,6 +14,6 @@ As a student, I and many others have many different assignments, exams, and dead
 
 ## Tech Stack
 
-- **Language:** for the language
-- **Libraries:** JDA library to interact with Discord API, Java Time to manage dates and Java File I/O to manage reading and writing files to save data.
+- **Language:** Python for the main langauge to create the bot, as well as bash scripting for timing.
+- **Libraries:** Discord.py library to interact with Discord API, python Time to manage dates and python File I/O to manage reading and writing files to save data.
 - **External tools:** Discord API and Discord.
