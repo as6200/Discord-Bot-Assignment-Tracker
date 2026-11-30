@@ -1,4 +1,5 @@
 import os
+from AssignemntTracker import AssignmentTracker
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -22,15 +23,17 @@ class Bot(commands.Bot):
         print(f"Logged in as {self.user} (ID: {self.user.id})")
 
 bot = Bot()
+tracker = AssignmentTracker()
 
 @bot.tree.command(name="ping", description="Check the bot's latency")
 async def ping(interaction: discord.Interaction):
     latency = round(bot.latency * 1000)
     await interaction.response.send_message(f"Pong! `{latency}ms`")
 
-@bot.command(name="hello")
-async def hello(ctx: commands.Context):
-    await ctx.send(f"Hello, {ctx.author.mention}!")
+@bot.tree.command(name="add", description="Add a new assignment")
+async def add_assignment(interaction: discord.Interaction, assignment: str, due_date: str):
+    tracker.add_assignment(assignment, due_date)
+    await interaction.response.send_message(f"Assignment added: {assignment} (Due: {due_date})")
 
 @bot.event
 async def on_message(message: discord.Message):
