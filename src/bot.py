@@ -1,5 +1,6 @@
 import os
-from AssignmentTracker import AssignmentTracker
+from AssignmentTracker import AssignmentTracker, parse_date
+from datetime import date
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -30,10 +31,24 @@ async def ping(interaction: discord.Interaction):
     latency = round(bot.latency * 1000)
     await interaction.response.send_message(f"Pong! `{latency}ms`")
 
-@bot.tree.command(name="add", description="Add a new assignment")
+@bot.tree.command(name="add", description="Add a new assignment (due date format: YYYY-MM-DD)")
 async def add_assignment(interaction: discord.Interaction, assignment: str, due_date: str):
-    tracker.add_assignment(assignment, due_date)
-    await interaction.response.send_message(f"Assignment added: {assignment} (Due: {due_date})")
+    try:
+        due = parse_date(due_date)
+    except ValueError as e:
+        await interaction.response.send_message(str(e), ephemeral=True)
+        return
+
+    if due < date.today():
+        await interaction.response.send_message("That date is in the past. Please enter today or a future date.", ephemeral=True)
+        return
+
+    if assignment in tracker.get_assignments():
+        tracker.add_assignment(assignment, due)
+        await interaction.response.send_message(f"Assignment updated: {assignment} (Due: {due})")
+    else:
+        tracker.add_assignment(assignment, due)
+        await interaction.response.send_message(f"Assignment added: {assignment} (Due: {due})")
 
 @bot.tree.command(name="list", description="List all assignments")
 async def list_assignments(interaction: discord.Interaction):
@@ -46,8 +61,10 @@ async def list_assignments(interaction: discord.Interaction):
 
 @bot.tree.command(name="remove", description="Remove an assignment")
 async def remove_assignment(interaction: discord.Interaction, assignment: str):
-    tracker.remove_assignment(assignment)
-    await interaction.response.send_message(f"Assignment removed: {assignment}")
+    if tracker.remove_assignment(assignment):
+        await interaction.response.send_message(f"Assignment removed: {assignment}")
+    else:
+        await interaction.response.send_message(f"No assignment named '{assignment}' found.", ephemeral=True)
 
 @bot.event
 async def on_message(message: discord.Message):
