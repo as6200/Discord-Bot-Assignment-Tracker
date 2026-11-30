@@ -1,13 +1,18 @@
 import os
 from AssignmentTracker import AssignmentTracker, parse_date
-from datetime import date
+from datetime import date, datetime, time
+from zoneinfo import ZoneInfo
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 from dotenv import load_dotenv
 
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
+CHANNEL_ID = os.getenv("CHANNEL_ID")
+
+TIMEZONE = ZoneInfo("America/Indiana/Indianapolis")
+PING_TIME = time(hour=8, minute=0, tzinfo=TIMEZONE)
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -19,12 +24,35 @@ class Bot(commands.Bot):
     async def setup_hook(self):
         await self.tree.sync()
         print("Slash commands synced!")
+        daily_ping.start()
 
     async def on_ready(self):
         print(f"Logged in as {self.user} (ID: {self.user.id})")
 
 bot = Bot()
 tracker = AssignmentTracker()
+
+@tasks.loop(time=PING_TIME)
+async def daily_ping():
+    today = datetime.now(TIMEZONE).date()
+    due_today = tracker.get_assignments_due_on(today)
+    if not due_today:
+        return
+
+    channel = bot.get_channel(int(CHANNEL_ID))
+    if channel is None:
+        print("Could not find the channel. Check CHANNEL_ID in your .env file.")
+        return
+
+    lines = []
+    for assignment in due_today:
+        lines.append(f"- {assignment}")
+    message = "Good morning! These assignments are due today:\n" + "\n".join(lines)
+    await channel.send(message)
+
+@daily_ping.before_loop
+async def before_daily_ping():
+    await bot.wait_until_ready()
 
 @bot.tree.command(name="ping", description="Check the bot's latency")
 async def ping(interaction: discord.Interaction):
@@ -76,4 +104,6 @@ async def on_message(message: discord.Message):
 if __name__ == "__main__":
     if not TOKEN:
         raise ValueError("No DISCORD_TOKEN found in .env file.")
+    if not CHANNEL_ID:
+        raise ValueError("No CHANNEL_ID found in .env file.")
     bot.run(TOKEN)
